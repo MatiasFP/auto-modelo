@@ -10,11 +10,14 @@ import type { Animo, TipoMascota } from './mascota'
 //  AJUSTES QUE PUEDES CAMBIAR A MANO
 // ─────────────────────────────────────────────────────────────
 
-/** Qué modelo exacto se usa para cada nivel. */
+/**
+ * Qué modelo se usa para cada nivel. Son alias sin versión: Claude Code los
+ * convierte en el modelo más nuevo de cada familia que conozca.
+ */
 const MODELOS: Record<Nivel, string> = {
-  haiku: 'claude-haiku-5-5',
-  sonnet: 'claude-sonnet-5-5',
-  opus: 'claude-opus-5-5',
+  haiku: 'haiku',
+  sonnet: 'sonnet',
+  opus: 'opus',
 }
 
 /** Palabras que hacen pensar que la tarea es DIFÍCIL (→ Opus). */
@@ -61,22 +64,27 @@ const uso = atom({ plugin: 'auto-modelo', key: 'uso' } as const, {} as Record<st
 
 // Precio relativo por token (estimado): Haiku 1, Sonnet 3, Opus 5.
 // Son supuestos para calcular el ahorro; ajústalos si conoces los precios reales.
-const PESO: Record<string, number> = { Haiku: 1, Sonnet: 3, 'Opus 5.5': 5 }
+const PESO: Record<string, number> = { Haiku: 1, Sonnet: 3, Opus: 5 }
 
 const animo = atom({ plugin: 'auto-modelo', key: 'animo' } as const, { animo: 'espera', cuando: 0 } as { animo: Animo; cuando: number }, { shape: 'animo-1' })
 const config = atom({ plugin: 'auto-modelo', key: 'config' } as const, CONFIG_INICIAL, { shape: 'config-1' })
 
 const ORDEN: Nivel[] = ['haiku', 'sonnet', 'opus']
-const NOMBRE: Record<Nivel, string> = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus 5.5' }
-const COLOR: Record<string, string> = { Haiku: 'green', Sonnet: 'blue', 'Opus 5.5': 'magenta', Opus: 'magenta' }
+const NOMBRE: Record<Nivel, string> = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' }
+const COLOR: Record<string, string> = { Haiku: 'green', Sonnet: 'blue', Opus: 'magenta' }
 
+/** 'claude-opus-5-6' → 'Opus 5.6'; un alias sin versión ('opus') → 'Opus'. */
 function nombreDe(modelo: string): string {
-  const m = modelo.toLowerCase()
-  if (m.includes('haiku')) return 'Haiku'
-  if (m.includes('sonnet')) return 'Sonnet'
-  if (m.includes('opus')) return 'Opus 5.5'
-  if (m.includes('fable')) return 'Fable'
-  return modelo
+  const m = /(haiku|sonnet|opus|fable)(?:-(\d{1,2})(?!\d)(?:-(\d{1,2})(?!\d))?)?/.exec(modelo.toLowerCase())
+  if (!m) return modelo
+  const familia = m[1][0].toUpperCase() + m[1].slice(1)
+  const version = [m[2], m[3]].filter(Boolean).join('.')
+  return version ? `${familia} ${version}` : familia
+}
+
+/** 'Opus 5.6' → 'Opus': colores, dibujos y precios van por familia. */
+function familiaDe(nombre: string): string {
+  return nombre.split(' ')[0]
 }
 
 function contiene(texto: string, lista: string[]): number {
@@ -302,8 +310,8 @@ export const register: Register = on => {
     const mood = (await read($, animo)).animo
     const u = await read($, uso)
     const total = Object.values(u).reduce((s, n) => s + n, 0)
-    const costo = Object.entries(u).reduce((s, [nom, n]) => s + n * (PESO[nom] ?? 5), 0)
-    const costoOpus = total * PESO['Opus 5.5']
+    const costo = Object.entries(u).reduce((s, [nom, n]) => s + n * (PESO[familiaDe(nom)] ?? 5), 0)
+    const costoOpus = total * PESO.Opus
     const ahorro = costoOpus > 0 ? Math.max(0, Math.min(100, Math.round((1 - costo / costoOpus) * 100))) : 0
 
     return (
@@ -327,14 +335,14 @@ export const register: Register = on => {
           <Text bold>Trabajando ahora</Text>
           {lista.length === 0 && <Text dimColor>Nadie: en espera.</Text>}
           {lista.map(a => {
-            const fig = FIGURAS[a.modelo]
+            const fig = FIGURAS[familiaDe(a.modelo)]
             return (
               <Box flexDirection="row" gap={1}>
                 {!Svg || !fig
                   ? <Text>{fig?.texto ?? '●'}</Text>
                   : <Svg source={fig.svg} alt={fig.alt} width={72} height={72} isInteractive />}
                 <Box flexDirection="column">
-                  <Text color={COLOR[a.modelo] ?? 'gray'} bold>{a.modelo}</Text>
+                  <Text color={COLOR[familiaDe(a.modelo)] ?? 'gray'} bold>{a.modelo}</Text>
                   <Text dimColor>{a.quien}</Text>
                 </Box>
               </Box>
@@ -347,12 +355,12 @@ export const register: Register = on => {
           {total === 0 && <Text dimColor>Todavía no hay respuestas.</Text>}
           {total > 0 && (
             <Text>
-              Ahorro frente a usar solo Opus 5.5: <Text bold color="green">{ahorro}%</Text>
+              Ahorro frente a usar solo Opus: <Text bold color="green">{ahorro}%</Text>
             </Text>
           )}
           {total > 0 && Object.entries(u).map(([nombre, n]) => (
             <Text>
-              <Text color={COLOR[nombre] ?? 'gray'}>{nombre}</Text>
+              <Text color={COLOR[familiaDe(nombre)] ?? 'gray'}>{nombre}</Text>
               <Text dimColor>: {n.toLocaleString('es')} tokens ({Math.round((n / total) * 100)}%)</Text>
             </Text>
           ))}

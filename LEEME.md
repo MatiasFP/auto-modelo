@@ -4,7 +4,9 @@ Elige solo el modelo de Claude según lo difícil que sea lo que pides:
 
 - **Haiku**: cosas fáciles (saludos, preguntas cortas, datos simples).
 - **Sonnet**: trabajo normal (crear o arreglar archivos, varios pasos).
-- **Opus 5.5**: cosas difíciles (diseñar algo grande, errores raros, muchos archivos).
+- **Opus**: cosas difíciles (diseñar algo grande, errores raros, muchos archivos).
+
+Siempre usa la versión más nueva de cada uno que conozca tu Claude Code, sin tocar el mod.
 
 Si una tarea empieza fácil pero se alarga, sube sola: a los 6 pasos pasa a Sonnet y a los 16 a Opus.
 

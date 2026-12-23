@@ -64,7 +64,7 @@ const sonnet = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${
   </g>
 </g></svg>`
 
-// 🔺 OPUS 5.5: triángulo amarillo con lentes y moño. Piensa: lentes que brillan y puntitos.
+// 🔺 OPUS: triángulo amarillo con lentes y moño. Piensa: lentes que brillan y puntitos.
 const opus = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${DEFS('o', '#ffe770', '#e9a713')}${SOMBRA('o')}
 <g>${BOTE('1.6s', 4)}
   <path d="M60 10 Q70 10 76 22 L110 90 Q118 106 98 106 L22 106 Q2 106 10 90 L44 22 Q50 10 60 10Z" fill="url(#go)" filter="url(#fo)"/>
@@ -109,6 +109,6 @@ const otro = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${DE
 export const FIGURAS: Record<string, Figura> = {
   Haiku: { svg: haiku, alt: 'Haiku: rana verde con moño', texto: '🐸' },
   Sonnet: { svg: sonnet, alt: 'Sonnet: figura azul con boina', texto: '🫐' },
-  'Opus 5.5': { svg: opus, alt: 'Opus 5.5: figura amarilla con lentes y moño', texto: '🔺' },
+  Opus: { svg: opus, alt: 'Opus: figura amarilla con lentes y moño', texto: '🔺' },
   Fable: { svg: otro, alt: 'Figura rosa con audífonos', texto: '🌸' },
 }
